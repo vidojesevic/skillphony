@@ -14,12 +14,55 @@ Agents never commit, push, or open a PR. You do.
 
 ## Requirements
 
-- Claude Code, run inside Herdr
+- Claude Code
+- Herdr, the terminal multiplexer the agents run in
 - `gh`, `jq`, `uuidgen`
 - The skills `/caveman`, `/herdr`, `/tdd`, `/code-review`, and `/security-review`
 - Optional static tools: `gitleaks`, `semgrep`, `bun audit`
 
-## Install
+### Install the requirements
+
+1. Install Herdr. Follow the instructions in <https://github.com/herdrdev/herdr>. Then check it:
+
+   ```bash
+   herdr --version
+   ```
+
+2. Install the command-line tools with your package manager. `uuidgen` is part of `util-linux` on Linux and is built in on macOS.
+
+   ```bash
+   brew install gh jq              # macOS
+   sudo apt install gh jq uuid-runtime   # Debian, Ubuntu
+   sudo pacman -S github-cli jq    # Arch
+   ```
+
+   Then log in to GitHub:
+
+   ```bash
+   gh auth login
+   ```
+
+3. Install the skills. The `skills` CLI puts them in `~/.claude/skills`:
+
+   ```bash
+   npx skills add herdrdev/herdr --skill herdr --agent claude-code --global
+   npx skills add mattpocock/skills --skill tdd --skill code-review --agent claude-code --global
+   npx skills add JuliusBrussee/caveman --skill caveman --agent claude-code --global
+   ```
+
+   `/security-review` is built into Claude Code. You do not install it.
+
+4. Optional: install the static tools. The orchestrator and the hacker skip each tool that is missing.
+
+   ```bash
+   brew install gitleaks semgrep   # macOS
+   ```
+
+   `bun audit` comes with [Bun](https://bun.sh).
+
+5. Start Claude Code in a Herdr pane and type `/`. The list must show `caveman`, `herdr`, `tdd`, `code-review`, and `security-review`.
+
+## Install skillphony
 
 ```bash
 git clone https://github.com/vidojesevic/skillphony.git
