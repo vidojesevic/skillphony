@@ -52,6 +52,12 @@ Agents never commit, push, or open a PR. You do.
 
    `/security-review` is built into Claude Code. You do not install it.
 
+   Optional: `/react-performance`. The worker loads it when an issue changes React components or hooks, and continues without it when it is missing.
+
+   ```bash
+   npx skills add affaan-m/ECC --skill react-performance --agent claude-code --global
+   ```
+
 4. Optional: install the static tools. The orchestrator and the hacker skip each tool that is missing.
 
    ```bash
@@ -111,10 +117,22 @@ ln -s "$PWD/orchestrator" "$PWD/worker" "$PWD/hacker" ~/.claude/skills/
    | Key | Meaning |
    | --- | --- |
    | `checks` | Commands the orchestrator runs to verify each issue. |
-   | `blocked` | Commands no agent can run. The guard always blocks `git commit`, `git push`, `gh pr create`, `gh pr merge`, `git reset --hard`, `git clean -f`, and `git branch -D`. |
-   | `protected_files` | Globs no agent can read or edit. |
+   | `blocked` | Commands the guard refuses. These are always on the list: `git commit`, `git push`, `gh pr create`, `gh pr merge`, `git reset --hard`, `git clean -f`, and `git branch -D`. |
+   | `protected_files` | Globs the guard refuses to read or edit. |
    | `allowed_files` | Globs that are exempt from `protected_files`. |
    | `hacker_targets` | The only hosts the hacker can attack. Empty list: static phase only. |
+
+### What the guard does and does not do
+
+The guard is a second line behind the rules in the skills. It is not a sandbox.
+
+It cuts each command at `;`, `&`, `|`, and `(`, and refuses a part that starts with a blocked command. So it stops `git commit -m x` and `cd app && git push`. It does not stop a form that starts with other text, such as `git -C . commit`, `env git push`, or `bash -c "git commit"`.
+
+This catches the usual mistake: an agent that forgets the rule. It does not hold an agent that looks for a way around it. For that, use the sandbox and the permission rules of Claude Code, and do not give the agents a push credential.
+
+## Lessons
+
+After each issue, the orchestrator writes what went wrong and how to see it next time into `.claude/skillphony-lessons.md`. One lesson is one root cause. The worker reads the file before it starts, and the orchestrator puts the lessons that apply into the brief. Commit the file if your team shares the lessons. Add it to `.gitignore` if not.
 
 ## Use
 
@@ -124,4 +142,10 @@ Create an epic issue with sub-issues on GitHub. Then, in a Herdr pane in the rep
 /orchestrator <epic-number>
 ```
 
-The flow for each sub-issue: worker builds, orchestrator verifies, you test, you commit and merge. After the last sub-issue, the hacker runs and you open the epic PR.
+The orchestrator first writes a plan, has one sub-agent review it, and posts it on the epic. The flow for each sub-issue: worker builds, orchestrator verifies with the checks and two independent reviewers, you test, you commit and merge. After the last sub-issue, the hacker runs and you open the epic PR.
+
+While you test one issue, the orchestrator can start one worker on the next issue in a git worktree, `../<repo>-issue-<n>`. It does this only when the two issues do not depend on each other and do not change the same files. You then test that issue in the worktree: copy your environment files there and start the app from that directory. After the merge, you remove the worktree with the command the orchestrator prints.
+
+## License
+
+[MIT](LICENSE)

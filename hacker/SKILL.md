@@ -42,7 +42,7 @@ The brief names the phase. Steps 1 to 3 are the `static` phase. Steps 4 to 6 are
 
 ## Report
 
-For each finding: severity (critical, high, medium, low), `file:line`, the steps to reproduce, and the fix you recommend. Then the list of what you tested and found clean.
+For each finding: severity (critical, high, medium, low), `file:line`, the steps to reproduce, the fix you recommend, and `pattern`: one line that names the class of mistake, so that the next worker does not repeat it. Then the list of what you tested and found clean.
 
 End with one last line, exactly one of:
 
