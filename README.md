@@ -1,4 +1,10 @@
-# skillphony
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/svg/lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo/svg/lockup-light.svg">
+    <img src="assets/logo/svg/lockup-light.svg" alt="skillphony: Symphony of skills" width="460">
+  </picture>
+</h1>
 
 Three Claude Code skills that work one GitHub epic as a team, inside Herdr.
 
